@@ -17,6 +17,17 @@ export default defineSchema({
     .index("by_clerkId", ["clerkId"])
     .index("by_email", ["email"])
     .index("by_role", ["role"]),
+
+    contactMessages: defineTable({
+    name: v.string(),
+    email: v.string(),
+    message: v.string(),
+    status: v.union(v.literal("unread"), v.literal("read")),
+    createdAt: v.number(),
+    readAt: v.optional(v.number()),
+  })
+    .index("by_status", ["status"])
+    .index("by_created_at", ["createdAt"]),
   // ⚙️ Settings
   settings: defineTable({
     type: v.union(
@@ -55,7 +66,7 @@ export default defineSchema({
     updatedAt: v.optional(v.number()),
   }).index("by_type", ["type"]),
 
-  // 💸 Donations
+  //Donations
   donations: defineTable({
     donor: v.string(),
     phone: v.string(),
@@ -79,7 +90,7 @@ export default defineSchema({
     .index("by_status", ["status"])
     .index("by_checkout_request", ["mpesaRequestId"]),
 
-  // 📢 Campaigns
+  // Campaigns
   campaigns: defineTable({
     title: v.string(),
     description: v.string(),
@@ -91,7 +102,7 @@ export default defineSchema({
     createdAt: v.optional(v.number()),
   }).index("by_active", ["active"]),
 
-  // 🏠 Visitations
+  // Visitations
   visitations: defineTable({
     homeName: v.string(),
     visitDate: v.string(),
@@ -121,7 +132,7 @@ export default defineSchema({
     .index("by_createdBy", ["createdBy"])
     .index("by_createdAt", ["createdAt"]),
 
-  // ❤️ Causes
+  //Causes
   causes: defineTable({
     title: v.string(),
     description: v.string(),
@@ -144,7 +155,7 @@ export default defineSchema({
     .index("by_active", ["active"])
     .index("by_createdAt", ["createdAt"]),
 
-  // 📰 News
+  // News
   news: defineTable({
     title: v.string(),
     description: v.string(),

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Phone, Mail, MapPin, Send, Loader2 } from 'lucide-react';
+import { useQuery, useMutation } from "convex/react";
+import { api } from "../../convex/_generated/api";
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({
@@ -9,6 +11,11 @@ export default function ContactSection() {
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState(null);
+
+  // Fetch settings from database
+  const settings = useQuery(api.settings.get, { type: "general" });
+  const submitMessage = useMutation(api.contacts.submitMessage);
 
   const validateForm = () => {
     const newErrors = {};
@@ -45,22 +52,37 @@ export default function ContactSection() {
         [name]: ''
       });
     }
+    if (submitStatus) {
+      setSubmitStatus(null);
+    }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateForm()) {
       return;
     }
 
     setIsSubmitting(true);
+    setSubmitStatus(null);
     
-    setTimeout(() => {
-      console.log('Form submitted:', formData);
-      alert('Message sent successfully! We will get back to you soon.');
-      setFormData({ name: '', email: '', message: '' });
-      setErrors({});
+    try {
+      const result = await submitMessage({
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+      });
+
+      if (result.success) {
+        setSubmitStatus({ type: 'success', message: 'Message sent successfully! We will get back to you soon.' });
+        setFormData({ name: '', email: '', message: '' });
+        setErrors({});
+      }
+    } catch (error) {
+      console.error('Error submitting message:', error);
+      setSubmitStatus({ type: 'error', message: 'Failed to send message. Please try again.' });
+    } finally {
       setIsSubmitting(false);
-    }, 1500);
+    }
   };
 
   const socialIcons = [
@@ -69,6 +91,12 @@ export default function ContactSection() {
     { icon: 'f', label: 'Facebook', color: 'hover:bg-blue-600 hover:text-white hover:border-blue-600' },
     { icon: '📷', label: 'Instagram', color: 'hover:bg-gradient-to-r hover:from-purple-500 hover:to-pink-500 hover:text-white hover:border-pink-500' }
   ];
+
+  // Use settings data or fallback to defaults
+  const contactPhone = settings?.contactPhone || '+254 712 345 678';
+  const contactEmail = settings?.contactEmail || 'info@company.co.ke';
+  const officeAddress = settings?.officeAddress || 'Westlands Road, Nairobi\nKenya';
+  const siteName = settings?.siteName || 'Company';
 
   return (
     <section className="relative py-20 overflow-hidden bg-gray-50">
@@ -110,8 +138,8 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wide">Phone</p>
-                  <a href="tel:+254712345678" className="text-gray-700 hover:text-orange-500 transition-colors">
-                    +254 712 345 678
+                  <a href={`tel:${contactPhone.replace(/\s/g, '')}`} className="text-gray-700 hover:text-orange-500 transition-colors">
+                    {contactPhone}
                   </a>
                 </div>
               </div>
@@ -122,8 +150,8 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wide">Email</p>
-                  <a href="mailto:info@company.co.ke" className="text-gray-700 hover:text-orange-500 transition-colors">
-                    info@company.co.ke
+                  <a href={`mailto:${contactEmail}`} className="text-gray-700 hover:text-orange-500 transition-colors">
+                    {contactEmail}
                   </a>
                 </div>
               </div>
@@ -134,9 +162,8 @@ export default function ContactSection() {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wide">Address</p>
-                  <p className="text-gray-700">
-                    Westlands Road, Nairobi<br />
-                    Kenya
+                  <p className="text-gray-700 whitespace-pre-line">
+                    {officeAddress}
                   </p>
                 </div>
               </div>
@@ -182,6 +209,17 @@ export default function ContactSection() {
           <div className="bg-white rounded-xl p-8 lg:p-10 shadow-xl border border-gray-100">
             <h3 className="text-2xl font-bold text-gray-800 mb-6">Send Us a Message</h3>
             
+            {/* Status Message */}
+            {submitStatus && (
+              <div className={`mb-6 p-4 rounded-lg ${
+                submitStatus.type === 'success' 
+                  ? 'bg-green-50 border border-green-200 text-green-800' 
+                  : 'bg-red-50 border border-red-200 text-red-800'
+              }`}>
+                {submitStatus.message}
+              </div>
+            )}
+
             <div className="space-y-5">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
@@ -191,7 +229,7 @@ export default function ContactSection() {
                   type="text"
                   id="name"
                   name="name"
-                  placeholder="John Doe"
+                  placeholder="Imani Jackson"
                   value={formData.name}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 bg-gray-50 border ${
@@ -211,7 +249,7 @@ export default function ContactSection() {
                   type="email"
                   id="email"
                   name="email"
-                  placeholder="john@example.com"
+                  placeholder="imani@example.com"
                   value={formData.email}
                   onChange={handleChange}
                   className={`w-full px-4 py-3 bg-gray-50 border ${

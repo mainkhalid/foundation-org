@@ -19,6 +19,7 @@ import { DonationList } from "./pages/DonationList";
 import { VisitationManagementList } from "./pages/VisitManagement";
 import {GalleryUpload} from "./pages/GalleryUpload";
 import { UserManagement } from "./pages/UserManagement";
+import ContactMessages from "./pages/ContactMessages";  
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -107,6 +108,7 @@ export default function App() {
           <Route path="donations" element={<DonationList />} />
           <Route path="gallery-upload" element={<GalleryUpload />} />
           <Route path="user-management" element={<UserManagement />} />
+          <Route path="contact-messages" element={<ContactMessages />} />
 
         </Route>
 

@@ -401,3 +401,88 @@ export const sendVisitationNotification = action({
     }
   },
 });
+export const sendContactFormNotification = action({
+  args: {
+    adminEmail: v.string(),
+    contact: v.object({
+      name: v.string(),
+      email: v.string(),
+      message: v.string(),
+      createdAt: v.number(),
+    }),
+  },
+  handler: async (ctx, args) => {
+    try {
+      const config = await getEmailConfig(ctx);
+      const resend = new Resend(config.apiKey);
+      const { contact } = args;
+
+      const html = `
+        <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #e86225; border-bottom: 3px solid #e86225; padding-bottom: 10px;">
+            💬 New Contact Form Message
+          </h2>
+          
+          <div style="background-color: #f9fafb; padding: 20px; border-radius: 8px; margin: 20px 0;">
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="padding: 8px 0; color: #666;">From:</td>
+                <td style="padding: 8px 0;"><strong>${contact.name}</strong></td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #666;">Email:</td>
+                <td style="padding: 8px 0;">
+                  <a href="mailto:${contact.email}" style="color: #e86225;">${contact.email}</a>
+                </td>
+              </tr>
+              <tr>
+                <td style="padding: 8px 0; color: #666;">Date:</td>
+                <td style="padding: 8px 0;">${new Date(contact.createdAt).toLocaleString()}</td>
+              </tr>
+            </table>
+          </div>
+          
+          <div style="background-color: #fff7ed; padding: 20px; border-left: 4px solid #e86225; margin: 20px 0;">
+            <h3 style="margin-top: 0; color: #e86225;">Message:</h3>
+            <p style="color: #374151; line-height: 1.6; white-space: pre-wrap;">${contact.message}</p>
+          </div>
+          
+          <div style="margin-top: 20px; padding: 15px; background-color: #f0fdf4; border-radius: 8px;">
+            <p style="margin: 0; color: #166534; font-size: 14px;">
+              💡 <strong>Quick Actions:</strong>
+            </p>
+            <p style="margin: 10px 0 0 0; font-size: 14px;">
+              <a href="mailto:${contact.email}?subject=Re: Your Message to Imani Foundation" 
+                 style="color: #e86225; text-decoration: none; font-weight: 600;">
+                Reply to ${contact.name} →
+              </a>
+            </p>
+          </div>
+          
+          <hr style="border: 1px solid #e5e7eb; margin: 30px 0;">
+          <p style="color: #6b7280; font-size: 12px; text-align: center;">
+            This is an automated notification from your contact form system.
+          </p>
+        </div>
+      `;
+
+      const { data, error } = await resend.emails.send({
+        from: config.from,
+        to: args.adminEmail,
+        replyTo: contact.email,
+        subject: `New Contact Form Message from ${contact.name}`,
+        html,
+      });
+
+      if (error) {
+        console.error("Resend error:", error);
+        return { success: false, error: error.message };
+      }
+
+      return { success: true, emailId: data?.id };
+    } catch (error: any) {
+      console.error("Email error:", error);
+      return { success: false, error: error.message };
+    }
+  },
+});

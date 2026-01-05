@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { mutation, query } from "./_generated/server";
 
 /**
- * 📰 Create a News Post
+ *  Create a News Post
  */
 export const createNews = mutation({
   args: {
@@ -25,9 +25,7 @@ export const createNews = mutation({
   },
 });
 
-/**
- * 📋 Get all news posts (sorted newest first)
- */
+/** Get all news posts (sorted newest first)*/
 export const getNews = query({
   args: {},
   handler: async (ctx) => {
@@ -36,9 +34,7 @@ export const getNews = query({
   },
 });
 
-/**
- * 🔍 Get a single news post by ID
- */
+/*Get a single news post by ID*/
 export const getNewsById = query({
   args: { id: v.id("news") },
   handler: async (ctx, args) => {
@@ -48,9 +44,7 @@ export const getNewsById = query({
   },
 });
 
-/**
- * ✏️ Update a news post
- */
+/*Update a news post*/
 export const updateNews = mutation({
   args: {
     id: v.id("news"),
@@ -75,9 +69,7 @@ export const updateNews = mutation({
   },
 });
 
-/**
- * 🗑️ Delete a news post
- */
+/*Delete a news post*/
 export const deleteNews = mutation({
   args: { id: v.id("news") },
   handler: async (ctx, args) => {

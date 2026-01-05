@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { NotebookTabs,CreditCardIcon,HomeIcon,SettingsIcon,Users,Settings2, GalleryHorizontal} from 'lucide-react'
+import { NotebookTabs,CreditCardIcon,HomeIcon,SettingsIcon,Users,Settings2, Images, MessageSquareDot, AppWindow} from 'lucide-react'
 import { useUser } from '@clerk/clerk-react'
 
 export const Sidebar = () => {
@@ -33,7 +33,7 @@ export const Sidebar = () => {
               className="flex items-center space-x-3 px-3 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-700 rounded-md"
             >
               <NotebookTabs className="h-5 w-5" />
-              <span>Planner</span>
+              <span>Plan</span>
             </Link>
 
             <Link
@@ -41,14 +41,21 @@ export const Sidebar = () => {
               className="flex items-center space-x-3 px-3 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-700 rounded-md"
             >
               <Settings2 className="h-5 w-5" />
-              <span>Management</span>
+              <span>Advanced</span>
             </Link>
             <Link
               to="/admin/gallery-upload"
               className="flex items-center space-x-3 px-3 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-700 rounded-md"
             >
-              <GalleryHorizontal className="h-5 w-5" />
+              <Images className="h-5 w-5" />
               <span>Gallery</span>
+            </Link>
+            <Link
+              to="/admin/contact-messages"
+              className="flex items-center space-x-3 px-3 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-700 rounded-md"
+            >
+              <MessageSquareDot className="h-5 w-5" />
+              <span>Messages</span>
             </Link>
 
             <Link
@@ -73,7 +80,7 @@ export const Sidebar = () => {
           to="/user/home"
           className="flex items-center space-x-3 px-3 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-700 rounded-md"
         >
-          <HomeIcon className="h-5 w-5" />
+          <AppWindow className="h-5 w-5" />
           <span>Visit Website</span>
         </Link>
       </nav>

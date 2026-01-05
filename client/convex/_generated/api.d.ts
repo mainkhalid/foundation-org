@@ -9,6 +9,7 @@
  */
 
 import type * as causes from "../causes.js";
+import type * as contacts from "../contacts.js";
 import type * as donations from "../donations.js";
 import type * as emails from "../emails.js";
 import type * as gallery from "../gallery.js";
@@ -36,6 +37,7 @@ import type {
  */
 declare const fullApi: ApiFromModules<{
   causes: typeof causes;
+  contacts: typeof contacts;
   donations: typeof donations;
   emails: typeof emails;
   gallery: typeof gallery;
